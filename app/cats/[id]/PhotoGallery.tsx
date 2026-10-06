@@ -84,6 +84,7 @@ export default function PhotoGallery({
               preload={idx === 0}
               loading="eager"
               quality={60}
+              unoptimized
             />
             {/* Invisible button covering the image — opens lightbox on click */}
             <button
@@ -182,6 +183,7 @@ export default function PhotoGallery({
                 className="object-cover"
                 style={i === 0 ? coverFocus : undefined}
                 sizes="96px"
+                unoptimized
               />
             </button>
           ))}

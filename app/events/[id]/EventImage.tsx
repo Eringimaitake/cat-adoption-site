@@ -27,6 +27,7 @@ export default function EventImage({ src, alt }: Props) {
           className="object-contain"
           sizes="(max-width: 768px) 100vw, 768px"
           priority
+          unoptimized
         />
         {/* Zoom hint badge */}
         <span className="absolute bottom-3 right-3 bg-black/40 backdrop-blur-sm text-white text-xs px-2.5 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">

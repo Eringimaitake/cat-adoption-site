@@ -247,6 +247,7 @@ export default async function HomePage() {
                           className="object-cover group-hover:scale-110 transition-transform duration-500"
                           style={coverFocusStyle(cat.cover_focus_x, cat.cover_focus_y)}
                           sizes="(max-width: 640px) 100vw, 33vw"
+                          unoptimized
                         />
                       ) : (
                         <span className="text-7xl group-hover:scale-110 transition-transform duration-300 drop-shadow-sm">

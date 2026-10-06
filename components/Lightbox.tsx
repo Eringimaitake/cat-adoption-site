@@ -158,6 +158,7 @@ export default function Lightbox({ images, alt, startIndex = 0, onClose }: Props
           sizes="90vw"
           loading="eager"
           fetchPriority="high"
+          unoptimized
         />
       </div>
 

@@ -215,6 +215,7 @@ export default async function EventDetailPage({
                         alt={cat.name}
                         className="object-contain group-hover:scale-110 transition-transform duration-500"
                         sizes="(max-width: 640px) 100vw, 50vw"
+                        unoptimized
                       />
                     ) : (
                       <span className="text-7xl group-hover:scale-110 transition-transform duration-500 drop-shadow">
