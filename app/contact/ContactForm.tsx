@@ -182,7 +182,6 @@ export default function ContactForm() {
           <option value="">選択してください</option>
           <option value="里親希望">里親になりたい</option>
           <option value="譲渡会参加">譲渡会への参加について</option>
-          <option value="保護相談">猫の保護相談</option>
           <option value="ボランティア">ボランティア参加</option>
           <option value="その他">その他</option>
         </select>

@@ -4,7 +4,6 @@ import nodemailer from "nodemailer";
 const CATEGORY_LABELS: Record<string, string> = {
   里親希望: "里親になりたい",
   譲渡会参加: "譲渡会への参加について",
-  保護相談: "猫の保護相談",
   ボランティア: "ボランティア参加",
   その他: "その他",
 };
