@@ -59,9 +59,7 @@ const rescueFlow = [
 ];
 
 const rescueCases = [
-  { icon: "🌿", text: "野良猫を保護したが飼えない" },
   { icon: "🏥", text: "怪我・病気の猫を見つけた" },
-  { icon: "👨‍👩‍👧", text: "事情により飼い続けられなくなった" },
   { icon: "🏠", text: "多頭飼育で里親を探したい" },
   { icon: "👶", text: "野良猫が子猫を産んでしまった" },
   { icon: "🚗", text: "交通事故猫を保護した" },
