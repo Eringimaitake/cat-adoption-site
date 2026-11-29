@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { getAdminUser } from "@/lib/adminAuth";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -12,10 +13,12 @@ export default function AdminLoginPage() {
   const [checking, setChecking] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // すでにログイン済みなら /admin へ
+  // すでに管理者としてログイン済みなら /admin へ。
+  // 匿名ユーザーや保護主 (host) のセッションではリダイレクトせずフォームを表示する
+  // (/admin 側が再びここへ戻すため、session の有無だけで判定するとループする)。
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
+    getAdminUser().then((admin) => {
+      if (admin) {
         router.replace("/admin");
       } else {
         setChecking(false);
@@ -31,9 +34,15 @@ export default function AdminLoginPage() {
     if (error) {
       setError("メールアドレスまたはパスワードが正しくありません");
       setLoading(false);
-    } else {
-      router.push("/admin");
+      return;
     }
+    if (!(await getAdminUser())) {
+      await supabase.auth.signOut();
+      setError("このアカウントには管理者権限がありません");
+      setLoading(false);
+      return;
+    }
+    router.push("/admin");
   }
 
   if (checking) {

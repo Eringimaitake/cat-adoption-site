@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { useAdminGuard } from "@/lib/adminAuth";
 
 const MENU_ITEMS = [
   {
@@ -26,28 +26,9 @@ const MENU_ITEMS = [
 
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
-  const [email, setEmail] = useState<string | null>(null);
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) {
-        router.replace("/admin/login");
-        return;
-      }
-      setEmail(session.user.email ?? null);
-      setLoading(false);
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        if (event !== "INITIAL_SESSION" && !session) {
-          router.replace("/admin/login");
-        }
-      }
-    );
-    return () => subscription.unsubscribe();
-  }, [router]);
+  const adminUser = useAdminGuard();
+  const loading = !adminUser;
+  const email = adminUser?.email ?? null;
 
   async function handleLogout() {
     await supabase.auth.signOut();

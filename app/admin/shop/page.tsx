@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { useAdminGuard } from "@/lib/adminAuth";
 import type { ShopProduct } from "@/lib/supabase";
 
 type FormState = {
@@ -30,7 +31,8 @@ function formatPrice(price: number) {
 
 export default function AdminShopPage() {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
+  const adminUser = useAdminGuard();
+  const loading = !adminUser;
   const [products, setProducts] = useState<ShopProduct[]>([]);
   const [showAdd, setShowAdd] = useState(false);
   const [addForm, setAddForm] = useState<FormState>(EMPTY);
@@ -53,24 +55,8 @@ export default function AdminShopPage() {
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) {
-        router.replace("/admin/login");
-        return;
-      }
-      setLoading(false);
-      fetchProducts();
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        if (event !== "INITIAL_SESSION" && !session) {
-          router.replace("/admin/login");
-        }
-      }
-    );
-    return () => subscription.unsubscribe();
-  }, [router, fetchProducts]);
+    if (adminUser) fetchProducts();
+  }, [adminUser, fetchProducts]);
 
   function flash(msg: string) {
     setSuccess(msg);

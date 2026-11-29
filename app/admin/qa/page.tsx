@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { useAdminGuard } from "@/lib/adminAuth";
 import type { QaEntry } from "@/lib/supabase";
 
 type FormState = {
@@ -15,7 +16,8 @@ const EMPTY: FormState = { question: "", answer: "", category: "", display_order
 
 export default function AdminQaPage() {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
+  const adminUser = useAdminGuard();
+  const loading = !adminUser;
   const [items, setItems] = useState<QaEntry[]>([]);
   const [showAdd, setShowAdd] = useState(false);
   const [addForm, setAddForm] = useState<FormState>(EMPTY);
@@ -38,24 +40,8 @@ export default function AdminQaPage() {
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) {
-        router.replace("/admin/login");
-        return;
-      }
-      setLoading(false);
-      fetchItems();
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        if (event !== "INITIAL_SESSION" && !session) {
-          router.replace("/admin/login");
-        }
-      }
-    );
-    return () => subscription.unsubscribe();
-  }, [router, fetchItems]);
+    if (adminUser) fetchItems();
+  }, [adminUser, fetchItems]);
 
   function flash(msg: string) {
     setSuccess(msg);

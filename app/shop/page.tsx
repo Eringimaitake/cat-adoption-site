@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { useAdminGuard } from "@/lib/adminAuth";
 import type { ShopProduct } from "@/lib/supabase";
 
 function formatPrice(price: number) {
@@ -12,18 +12,14 @@ function formatPrice(price: number) {
 }
 
 export default function ShopPage() {
-  const router = useRouter();
+  const adminUser = useAdminGuard();
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<ShopProduct[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (!session) {
-        router.replace("/admin/login");
-        return;
-      }
-
+    if (!adminUser) return;
+    (async () => {
       const { data, error } = await supabase
         .from("shop_products")
         .select("*")
@@ -35,17 +31,8 @@ export default function ShopPage() {
         setProducts(data ?? []);
       }
       setLoading(false);
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        if (event !== "INITIAL_SESSION" && !session) {
-          router.replace("/admin/login");
-        }
-      }
-    );
-    return () => subscription.unsubscribe();
-  }, [router]);
+    })();
+  }, [adminUser]);
 
   if (loading) {
     return (
