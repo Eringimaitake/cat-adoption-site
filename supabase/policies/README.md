@@ -14,7 +14,7 @@
 
 ## 適用した順番と内容
 
-すべて 2026-11-29 に本番に適用しました。
+各ファイル名の日付に本番に適用しました(00〜07 は 2026-11-29、08 は 2026-12-02)。
 
 | ファイル | 修正内容 |
 |---|---|
@@ -26,3 +26,4 @@
 | `2026-11-29_05_cat_applications_insert.sql` | 里親申込の追加を、`applicant_id` が本人かつ `host_id` がその猫の登録者(`cats.created_by`)の場合のみに限定 |
 | `2026-11-29_06_cat_trivia.sql` | 猫の豆知識の追加・編集・削除を admin のみに限定(閲覧は誰でも可のまま) |
 | `2026-11-29_07_announcements.sql` | お知らせの作成・編集・削除の判定を、仮のメールアドレスから `profiles.role = 'admin'` に変更 |
+| `2026-12-02_08_cat_views_favorites.sql` | 猫の閲覧数・お気に入り数を追加。`cats.view_count` は SECURITY DEFINER の `increment_cat_view` 経由でのみ +1(未ログインでも可)、`cats.favorite_count` は `cat_favorites` の追加・削除時にトリガーで増減。`cat_favorites` は本人の行のみ閲覧・追加・削除可(更新不可)。2つの数値は anon / authenticated からの直接書き換えをトリガーで元の値に戻す(host の自分の猫・admin も含む) |
