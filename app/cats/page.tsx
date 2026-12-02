@@ -10,6 +10,7 @@ import {
   CAT_STATUS_BADGE,
 } from "@/lib/supabase";
 import { baseOG } from "@/lib/og";
+import { CatCountsProvider, CatCardCounts } from "./CatCounts";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -98,6 +99,7 @@ export default async function CatsPage() {
             現在、里親募集中の猫はいません。
           </p>
         ) : (
+          <CatCountsProvider catIds={cats.map((cat) => cat.id)}>
           <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {cats.map((cat) => {
               const { from, to } = getTheme(cat.color_theme);
@@ -149,6 +151,7 @@ export default async function CatsPage() {
                         {formatGender(cat.gender)}
                       </span>
                     </div>
+                    <CatCardCounts catId={cat.id} />
                     <p className="text-xs text-latte-light leading-relaxed mb-3 line-clamp-2">
                       {cat.description}
                     </p>
@@ -167,6 +170,7 @@ export default async function CatsPage() {
               );
             })}
           </div>
+          </CatCountsProvider>
         )}
       </section>
 

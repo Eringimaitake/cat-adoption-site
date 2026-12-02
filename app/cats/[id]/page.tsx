@@ -13,6 +13,7 @@ import {
 import { baseOG } from "@/lib/og";
 import PhotoGallery from "./PhotoGallery";
 import AdoptionSection from "./AdoptionSection";
+import CatStatsBar from "./CatStatsBar";
 
 export const revalidate = 3600; // ISR: 1時間ごとにバックグラウンド再生成
 
@@ -289,6 +290,9 @@ export default async function CatDetailPage({
               </span>
             )}
           </div>
+
+          {/* Views & favorites (ブラウザ側で取得・加算) */}
+          <CatStatsBar catId={cat.id} />
 
           {/* Rescuer */}
           <p className="text-sm text-latte-light mb-3">
