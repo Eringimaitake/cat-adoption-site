@@ -53,40 +53,28 @@ export async function fetchMyFavoriteIds(catIds: number[]): Promise<Set<number>>
 
 // ── 閲覧数の加算 ────────────────────────────────────────────
 
-const VIEW_KEY_PREFIX = "cat_viewed_";
+// 検索エンジンのクローラー等は JavaScript を実行するため、開くたびに数える方式では
+// 巡回でも数字が増えてしまう。User-Agent に次の語を含む場合は数えない。
+// （Googlebot・bingbot・AhrefsBot・Twitterbot など多くは "bot" を含む）
+const BOT_USER_AGENT = /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|bingpreview/i;
 
-/** ブラウザのローカル日付（YYYY-MM-DD） */
-function today(): string {
-  const d = new Date();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${mm}-${dd}`;
-}
-
-function readViewedDate(catId: number): string | null {
+function isBot(): boolean {
   try {
-    return window.localStorage.getItem(VIEW_KEY_PREFIX + catId);
+    return BOT_USER_AGENT.test(window.navigator.userAgent);
   } catch {
-    // プライベートモード等で localStorage が使えない
-    return null;
-  }
-}
-
-function writeViewedDate(catId: number, date: string): void {
-  try {
-    window.localStorage.setItem(VIEW_KEY_PREFIX + catId, date);
-  } catch {
-    // 保存できなくても閲覧数の加算自体は成功しているので無視する
+    return false;
   }
 }
 
 /**
- * 猫詳細ページの閲覧を1回数える。
- * - 同じブラウザで同じ猫は1日1回まで（localStorage に日付を記録）
+ * 猫詳細ページの閲覧を1回数える。詳細ページを開くたび（再読み込みを含む）に呼ぶ。
  * - 管理者としてログイン中は数えない
+ * - クローラー（User-Agent に bot / crawler / spider 等を含む）は数えない
  * 数えた場合は true を返す。失敗してもページ表示は止めない。
+ *
+ * 同じページ内で同時に呼ばれても1回だけ数える（開発時の React Strict Mode で
+ * 効果が2回実行されても、1回の表示で2回数えないため）。
  */
-// 同じページ内で同時に呼ばれても1回だけ数える（開発時の React Strict Mode の二重実行など）
 const pendingViews = new Map<number, Promise<boolean>>();
 
 export function recordCatView(catId: number): Promise<boolean> {
@@ -98,8 +86,7 @@ export function recordCatView(catId: number): Promise<boolean> {
 }
 
 async function doRecordCatView(catId: number): Promise<boolean> {
-  const date = today();
-  if (readViewedDate(catId) === date) return false;
+  if (isBot()) return false;
 
   try {
     // セッションがある場合だけ管理者かどうかを確認する（未ログインの訪問者は通信を増やさない）
@@ -109,7 +96,6 @@ async function doRecordCatView(catId: number): Promise<boolean> {
     const { error } = await supabase.rpc("increment_cat_view", { p_cat_id: catId });
     if (error) throw error;
 
-    writeViewedDate(catId, date);
     return true;
   } catch (e) {
     console.error("閲覧数の記録に失敗しました:", e);
